@@ -61,7 +61,19 @@ pnpm dev       # start the dev server
 pnpm lint      # oxlint
 pnpm build     # tsc -b && vite build
 pnpm preview   # preview the production build
+pnpm voice     # set the voice-clip timelines (see below)
 ```
+
+## Voice cues
+
+The speaker button plays `src/assets/audio/knowledge-park.m4a`, and the micro-interactions fire as the voice reaches their words: the name glow (the otter also waves hello), the `natural` flower bloom and the `computers` typing animation.
+
+- **Timelines** live in `src/voice/cues.json` as a start time in seconds per interaction. The animation then plays out on its own for the `hold` seconds set in `interactions.json`. To cut one short, add an optional `"end"` (seconds) to its cue.
+- **Interactions** are listed in `src/voice/interactions.json`.
+- **When you replace the clip**, run `pnpm dev`. A `predev` step spots the changed audio and asks when each interaction starts. You can type seconds (`4.2`) or `m:ss` (`0:04.5`). Enter keeps the previous value. Run `pnpm voice` any time to redo or fine-tune the timings.
+- **To add an interaction**, add one entry to `interactions.json` (`label`, `host` selector or `null`, `hold` seconds), run `pnpm voice` to give it a timeline, then hook it up in `App.tsx`. For anything that reacts to hover, `driveHost(selector, on)` in `src/voice/useVoiceCues.ts` plays that hover without a pointer.
+- **Without a terminal** (CI, for example), the check only prints a warning and never blocks.
+- **Clip length:** `ffprobe` (part of ffmpeg) is optional. If it's installed, the script uses it to reject times past the end of the clip.
 
 ## Roadmap
 
