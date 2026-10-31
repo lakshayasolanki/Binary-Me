@@ -1,0 +1,15 @@
+{
+  "audio": "knowledge-park.m4a",
+  "audioHash": "7be7209287fc",
+  "cues": {
+    "name": {
+      "start": 1.12
+    },
+    "natural": {
+      "start": 7.85
+    },
+    "computers": {
+      "start": 9.95
+    }
+  }
+}

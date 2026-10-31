@@ -145,6 +145,37 @@ body {
   .icon-btn { transition: none; }
 }
 
+/* Sound toggle: waves ripple out of the mouth when sound turns on; the mute cross pops in. */
+.speaking-wave, .speaking-mute {
+  transform-box: fill-box;
+  transition: opacity 100ms ease-in, transform 100ms ease-in;
+}
+.speaking-wave { transform-origin: left center; }
+.speaking-mute { transform-origin: center; }
+[data-muted="true"] .speaking-wave { opacity: 0; transform: translateX(-14px) scale(0.6); }
+[data-muted="false"] .speaking-mute { opacity: 0; transform: scale(0.5) rotate(-45deg); }
+[data-muted="false"] .speaking-wave, [data-muted="true"] .speaking-mute {
+  opacity: 1;
+  transform: none;
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+[data-muted="false"] .speaking-wave-2 { transition-delay: 60ms; }
+/* The eyelid fills the eye cutout; it closes and reopens once each time the icon is hovered. */
+.speaking-eyelid {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transform: scaleY(0);
+}
+.icon-btn:hover .speaking-eyelid { animation: speaking-blink 1600ms ease-in-out infinite; }
+@keyframes speaking-blink {
+  0%, 16%, 100% { transform: scaleY(0); }
+  8% { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speaking-wave, .speaking-mute { transition: none !important; }
+  .icon-btn:hover .speaking-eyelid { animation: none; }
+}
+
 /* Two leaves: desaturated at rest, alive with color and a soft glow on hover. */
 .leaves {
   overflow: visible;

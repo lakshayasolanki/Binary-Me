@@ -1,0 +1,5 @@
+{
+  "name": { "label": "Lakshaya Solanki (name glow + otter says hi)", "host": null, "hold": 2 },
+  "natural": { "label": "natural (flower bloom)", "host": ".water-host", "hold": 3 },
+  "computers": { "label": "computers (monitor + typing)", "host": ".computer-host", "hold": 3 }
+}

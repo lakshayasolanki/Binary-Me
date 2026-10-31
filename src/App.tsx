@@ -3,18 +3,18 @@ import { BinaryCharacter } from "./components/BinaryCharacter/BinaryCharacter";
 import { DEFAULT_BINARY_COLOR, DEFAULT_INTERACTIONS } from "./components/BinaryCharacter/binaryRenderer";
 import { DebugBar } from "./components/DebugBar";
 import { LanguageButton } from "./components/LanguageButton";
+import { SoundToggle } from "./components/SoundToggle";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useTheme } from "./theme/ThemeContext";
-import Otter, { type OtterHandle } from "./components/Otter";
 import { ThemeProvider } from "./theme/ThemeProvider";
+import Otter, { type OtterHandle } from "./components/Otter";
 import { ScrambleName } from "./components/ScrambleName";
 import { useEasedValue } from "./components/useEasedValue";
-
-
 import { ComputerIcon } from "./components/ComputerIcon";
 import { FallingLeavesIcon } from "./components/FallingLeavesIcon";
 import { BubblesIcon } from "./components/BubblesIcon";
 import { FlowerIcon } from "./components/FlowerIcon";
+import { driveHost } from "./voice/useVoiceCues";
 
 // Switch the icon after "natural" here, with the box each one needs.
 const NATURAL_ICONS = {
@@ -62,7 +62,6 @@ const loadGlowIntensity = () =>
 
 function AppContent() {
   const { theme } = useTheme();
-  const otter = useRef<OtterHandle>(null);
   const [debugMask, setDebugMask] = useState(false);
   const [crowdBlur, setCrowdBlur] = useState(true);
   const [crowdCosmic, setCrowdCosmic] = useState(false);
@@ -72,7 +71,23 @@ function AppContent() {
   // Hovering the name pushes the crowd further out of focus and lifts the figure's glow a little.
   const [nameHovered, setNameHovered] = useState(false);
   const [computerTapped, setComputerTapped] = useState(false);
-  const nameBoost = useEasedValue(nameHovered ? 1 : 0);
+  // Micro-interactions the voice clip is on right now (see src/voice/cues.json).
+  const [voice, setVoice] = useState<ReadonlySet<string>>(new Set());
+  const nameBoost = useEasedValue(nameHovered || voice.has("name") ? 1 : 0);
+
+  const naturalVoiced = voice.has("natural");
+  useEffect(() => {
+    if (!naturalVoiced) return;
+    driveHost(".water-host", true);
+    return () => driveHost(".water-host", false);
+  }, [naturalVoiced]);
+
+  // The otter waves hello whenever the name is touched, by pointer or by the voice reaching it.
+  const otter = useRef<OtterHandle>(null);
+  const nameVoiced = voice.has("name");
+  useEffect(() => {
+    if (nameVoiced) otter.current?.greet();
+  }, [nameVoiced]);
 
   // A touch outside the computer line turns the tapped state back off.
   useEffect(() => {
@@ -114,7 +129,7 @@ function AppContent() {
             }}
             onPointerLeave={() => setNameHovered(false)}
           >
-            <ScrambleName inline>.</ScrambleName>
+            <ScrambleName inline active={voice.has("name")}>.</ScrambleName>
           </span>
           <span className="-my-2.5 ml-1 shrink-0">
             <Otter ref={otter} size={42} theme={theme} mat={false} />
@@ -131,7 +146,7 @@ function AppContent() {
           I love{" "}
           <span
             className="computer-host group cursor-default whitespace-nowrap"
-            data-active={computerTapped ? "true" : undefined}
+            data-active={computerTapped || voice.has("computers") ? "true" : undefined}
             onPointerUp={(e) => { if (e.pointerType === "touch") setComputerTapped((on) => !on); }}
           >
             <span data-text="computers" className="hover-bold text-black dark:text-white transition-colors duration-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:font-semibold group-data-[active=true]:text-emerald-600 dark:group-data-[active=true]:text-emerald-400 group-data-[active=true]:font-semibold">computers</span>
@@ -142,6 +157,7 @@ function AppContent() {
         <p>Primarily, at this moment, Its all about crafting detailed pixels.</p>
         <div className="flex items-center gap-3">
           <LanguageButton />
+          <SoundToggle onVoice={setVoice} />
         </div>
       </div>
     </div>

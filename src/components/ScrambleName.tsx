@@ -1,11 +1,24 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 const SYMBOLS = Array.from("∑∫∬∂πλΦΨΩβμϑℏ∀∃∄∈∋∉⊗÷∴∵∞√≠≈≡≤≥↗↘↖↔→↓⇕⊥⊨¬∨∪∇ℕℝℤ𝔹𝒩𝒦𝒲𝒜℘[]{}()|~");
+const SWEEP_MS = 1800; // time the voice's virtual pointer takes to cross the name
 const COLORS = ["violet", "blue", "teal", "green", "gold", "pink", "coral"];
 
 /** `inline` renders the name as a single-line span that takes its size from the surrounding text. */
-export function ScrambleName({ children, inline = false }: { children?: ReactNode; inline?: boolean }) {
+export function ScrambleName({ children, inline = false, active = false }: { children?: ReactNode; inline?: boolean; active?: boolean }) {
   const heading = useRef<HTMLElement>(null);
+  // `active` (the voice reaching the name) sweeps a virtual pointer from the first letter to the last,
+  // the same scramble a real pointer drags across; the effect below reads it each frame.
+  const activeRef = useRef(active);
+  const sweepStart = useRef(0);
+  const wake = useRef<() => void>(() => {});
+  useEffect(() => {
+    activeRef.current = active;
+    if (active) {
+      sweepStart.current = performance.now();
+      wake.current();
+    }
+  }, [active]);
 
   useEffect(() => {
     const root = heading.current;
@@ -31,11 +44,18 @@ export function ScrambleName({ children, inline = false }: { children?: ReactNod
     const animate = (now: number) => {
       let alive = false;
       const radius = parseFloat(getComputedStyle(root).fontSize) * 1.7;
+      const sweeping = activeRef.current && now - sweepStart.current < SWEEP_MS;
+      let virtual: { x: number; y: number } | null = null;
+      if (sweeping) {
+        const box = root.getBoundingClientRect();
+        virtual = { x: box.left - radius + (box.width + 2 * radius) * ((now - sweepStart.current) / SWEEP_MS), y: box.top + box.height / 2 };
+      }
+      const aim = virtual ?? pointer;
       cells.forEach((cell, index) => {
         const state = states[index];
-        if (pointer) {
+        if (aim) {
           const rect = cell.getBoundingClientRect();
-          const distance = Math.hypot(pointer.x - rect.left - rect.width / 2, pointer.y - rect.top - rect.height / 2);
+          const distance = Math.hypot(aim.x - rect.left - rect.width / 2, aim.y - rect.top - rect.height / 2);
           if (distance < radius) state.until = now + 240 + (1 - distance / radius) * 360;
         }
         if (now < state.until) {
@@ -51,7 +71,7 @@ export function ScrambleName({ children, inline = false }: { children?: ReactNod
           cell.removeAttribute("data-active");
         }
       });
-      frame = alive || pointer ? requestAnimationFrame(animate) : 0;
+      frame = alive || pointer || sweeping ? requestAnimationFrame(animate) : 0;
     };
 
     const move = (event: PointerEvent) => {
@@ -60,6 +80,9 @@ export function ScrambleName({ children, inline = false }: { children?: ReactNod
       if (!frame) frame = requestAnimationFrame(animate);
     };
     const leave = () => { pointer = null; };
+    wake.current = () => {
+      if (!preference.matches && !frame) frame = requestAnimationFrame(animate);
+    };
     root.addEventListener("pointermove", move);
     root.addEventListener("pointerleave", leave);
     root.addEventListener("pointercancel", leave);
