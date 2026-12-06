@@ -6,7 +6,7 @@ import { useVoiceCues } from "../voice/useVoiceCues";
 
 /** Speaking-profile button that plays the voice clip when turned on and flips back to muted when the clip
  *  finishes or the button is pressed again. */
-export function SoundToggle({ onChange, onVoice }: { onChange?: (on: boolean) => void; onVoice?: (active: ReadonlySet<string>) => void }) {
+export function SoundToggle({ onChange, onVoice, onAudio }: { onChange?: (on: boolean) => void; onVoice?: (active: ReadonlySet<string>) => void; onAudio?: (audio: HTMLAudioElement | null) => void }) {
   const [on, setOn] = useState(false);
   const [animating, animate] = useAnimating();
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -15,6 +15,7 @@ export function SoundToggle({ onChange, onVoice }: { onChange?: (on: boolean) =>
 
   // Tells the page which micro-interactions the voice is on right now.
   useEffect(() => onVoice?.(voice), [voice, onVoice]);
+  useEffect(() => onAudio?.(audioEl), [audioEl, onAudio]);
 
   useEffect(() => {
     const audio = new Audio(voiceUrl);
@@ -58,6 +59,7 @@ export function SoundToggle({ onChange, onVoice }: { onChange?: (on: boolean) =>
       type="button"
       data-animating={animating}
       onClick={toggle}
+      data-on={on}
       className="icon-btn flex h-[18px] items-center"
       aria-label={on ? "Mute sound" : "Turn sound on"}
       aria-pressed={on}

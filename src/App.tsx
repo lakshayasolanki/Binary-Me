@@ -11,6 +11,7 @@ import { ScrambleName } from "./components/ScrambleName";
 import { useEasedValue } from "./components/useEasedValue";
 import { ComputerIcon } from "./components/ComputerIcon";
 import { FlowerIcon } from "./components/FlowerIcon";
+import { SpokenUnderline, Words } from "./components/SpokenUnderline";
 import { driveHost } from "./voice/useVoiceCues";
 
 const NATURAL_BOX = "h-[1.3em] w-[0.94em] align-[-0.28em]";
@@ -64,6 +65,9 @@ function AppContent() {
   const [computerTapped, setComputerTapped] = useState(false);
   // Micro-interactions the voice clip is on right now (see src/voice/cues.json).
   const [voice, setVoice] = useState<ReadonlySet<string>>(new Set());
+  const [speaking, setSpeaking] = useState(false);
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
+  const descRef = useRef<HTMLDivElement>(null);
   const nameBoost = useEasedValue(nameHovered || voice.has("name") ? 1 : 0);
 
   const naturalVoiced = voice.has("natural");
@@ -110,9 +114,9 @@ function AppContent() {
       <div className="flex w-full items-center justify-center">
         <BinaryCharacter key={crowdCosmic ? "cosmic" : "plain"} maxWidth={540} binaryColor={binaryColor} glowIntensity={Math.min(2, glowIntensity * (1 + 0.8 * nameBoost))} theme="dark" debugMask={debugMask} interactions={interactions} crowdBlur={crowdBlur ? 1 : 0} crowdBlurBoost={3 * nameBoost} crowdCosmic={crowdCosmic} />
       </div>
-      <div className="font-sf flex w-full max-w-md flex-col gap-5 text-[0.95rem] leading-relaxed text-neutral-500 transition-colors duration-300 dark:text-neutral-400">
+      <div ref={descRef} className="font-sf relative flex w-full max-w-md flex-col gap-5 text-[0.95rem] leading-relaxed text-neutral-500 transition-colors duration-300 dark:text-neutral-400">
         <p className="flex items-center gap-1">
-          <span>I'm</span>
+          <span><Words>I'm</Words></span>
           <span
             onPointerEnter={(e) => {
               otter.current?.greet();
@@ -127,14 +131,14 @@ function AppContent() {
           </span>
         </p>
         <p>
-          I have eyes which love to observe human-made things which feel{" "}
+          <Words>I have eyes which love to observe human-made things which feel</Words>
           <span className="water-host group cursor-default whitespace-nowrap">
             <span data-text="natural" className="hover-bold text-black dark:text-white transition-colors duration-300 group-hover:text-[#3342e0] dark:group-hover:text-[#8b98ff] group-hover:font-semibold group-has-[[data-live]]:text-[#3342e0] dark:group-has-[[data-live]]:text-[#8b98ff] group-has-[[data-live]]:font-semibold">natural</span>
             <FlowerIcon className={`ml-[7px] inline-block ${NATURAL_BOX}`} />
           </span>
         </p>
         <p>
-          I love{" "}
+          <Words>I love</Words>
           <span
             className="computer-host group cursor-default whitespace-nowrap"
             data-active={computerTapped || voice.has("computers") ? "true" : undefined}
@@ -143,11 +147,12 @@ function AppContent() {
             <span data-text="computers" className="hover-bold text-black dark:text-white transition-colors duration-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:font-semibold group-data-[active=true]:text-emerald-600 dark:group-data-[active=true]:text-emerald-400 group-data-[active=true]:font-semibold">computers</span>
             <ComputerIcon className="ml-1.5 inline-block h-[1.45em] w-[1.4em] align-[-0.3em]" />
           </span>
-          , a machine that can think. So my eyes revolve around computers.
+          <Words>, a machine that can think. So my eyes revolve around computers.</Words>
         </p>
-        <p>Primarily, at this moment, Its all about crafting detailed pixels.</p>
+        <p><Words>Primarily, at this moment, Its all about crafting detailed pixels.</Words></p>
+        <SpokenUnderline container={descRef} speaking={speaking} audio={audio} />
         <div className="flex items-center gap-3">
-          <SoundToggle onVoice={setVoice} />
+          <SoundToggle onVoice={setVoice} onChange={setSpeaking} onAudio={setAudio} />
         </div>
       </div>
     </div>
