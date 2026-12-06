@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { BinaryCharacter } from "./components/BinaryCharacter/BinaryCharacter";
 import { DEFAULT_BINARY_COLOR, DEFAULT_INTERACTIONS } from "./components/BinaryCharacter/binaryRenderer";
 import { DebugBar } from "./components/DebugBar";
-import { LanguageButton } from "./components/LanguageButton";
 import { SoundToggle } from "./components/SoundToggle";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useTheme } from "./theme/ThemeContext";
@@ -11,18 +10,10 @@ import Otter, { type OtterHandle } from "./components/Otter";
 import { ScrambleName } from "./components/ScrambleName";
 import { useEasedValue } from "./components/useEasedValue";
 import { ComputerIcon } from "./components/ComputerIcon";
-import { FallingLeavesIcon } from "./components/FallingLeavesIcon";
-import { BubblesIcon } from "./components/BubblesIcon";
 import { FlowerIcon } from "./components/FlowerIcon";
 import { driveHost } from "./voice/useVoiceCues";
 
-// Switch the icon after "natural" here, with the box each one needs.
-const NATURAL_ICONS = {
-  flower: { Icon: FlowerIcon, box: "h-[1.3em] w-[0.94em] align-[-0.28em]" },
-  bubbles: { Icon: BubblesIcon, box: "h-[1.45em] w-[1.2em] align-[-0.18em]" },
-  leaves: { Icon: FallingLeavesIcon, box: "h-[1.45em] w-[1.2em] align-[-0.18em]" },
-};
-const { Icon: NaturalIcon, box: NATURAL_BOX } = NATURAL_ICONS.flower;
+const NATURAL_BOX = "h-[1.3em] w-[0.94em] align-[-0.28em]";
 
 const COLOR_STORAGE_KEY = "binary-color";
 const GLOW_STORAGE_KEY = "binary-glow";
@@ -137,9 +128,9 @@ function AppContent() {
         </p>
         <p>
           I have eyes which love to observe human-made things which feel{" "}
-          <span className="leaves-host water-host group cursor-default whitespace-nowrap">
+          <span className="water-host group cursor-default whitespace-nowrap">
             <span data-text="natural" className="hover-bold text-black dark:text-white transition-colors duration-300 group-hover:text-[#3342e0] dark:group-hover:text-[#8b98ff] group-hover:font-semibold group-has-[[data-live]]:text-[#3342e0] dark:group-has-[[data-live]]:text-[#8b98ff] group-has-[[data-live]]:font-semibold">natural</span>
-            <NaturalIcon className={`ml-[7px] inline-block ${NATURAL_BOX}`} />
+            <FlowerIcon className={`ml-[7px] inline-block ${NATURAL_BOX}`} />
           </span>
         </p>
         <p>
@@ -156,7 +147,6 @@ function AppContent() {
         </p>
         <p>Primarily, at this moment, Its all about crafting detailed pixels.</p>
         <div className="flex items-center gap-3">
-          <LanguageButton />
           <SoundToggle onVoice={setVoice} />
         </div>
       </div>

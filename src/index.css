@@ -176,51 +176,6 @@ body {
   .icon-btn:hover .speaking-eyelid { animation: none; }
 }
 
-/* Two leaves: desaturated at rest, alive with color and a soft glow on hover. */
-.leaves {
-  overflow: visible;
-  --leaf-edge: #1c1f1f;
-  --leaf-vein: #f3f4f4;
-  --leaf-a-light: #7d8282;
-  --leaf-a-dark: #3a3e3e;
-  --leaf-a-under-light: #a9adad;
-  --leaf-a-under-dark: #6b7070;
-  --leaf-b-light: #8f9494;
-  --leaf-b-dark: #4d5252;
-  --leaf-b-under-light: #b8bcbc;
-  --leaf-b-under-dark: #7a7f7f;
-  filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / .25)) drop-shadow(0 3px 2.5px rgb(0 0 0 / .32));
-  transition: filter 300ms ease;
-}
-.dark .leaves {
-  --leaf-edge: #070808;
-  --leaf-a-light: #d6d9d9;
-  --leaf-a-dark: #8b9090;
-  --leaf-a-under-light: #eceeee;
-  --leaf-a-under-dark: #b0b5b5;
-  --leaf-b-light: #e4e6e6;
-  --leaf-b-dark: #9ca1a1;
-  --leaf-b-under-light: #f3f4f4;
-  --leaf-b-under-dark: #c2c6c6;
-}
-.leaves__back { display: none; }
-.leaves stop { transition: stop-color 250ms ease; }
-.leaves [stroke] { transition: stroke 250ms ease; }
-.leaves-host:hover .leaves, .leaves-host[data-active="true"] .leaves {
-  --leaf-edge: #0b3d2a;
-  --leaf-vein: #e8fff2;
-  --leaf-a-light: #5be3a0;
-  --leaf-a-dark: #0e8a55;
-  --leaf-a-under-light: #b5f2d2;
-  --leaf-a-under-dark: #4dbd8a;
-  --leaf-b-light: #ffcf5e;
-  --leaf-b-dark: #d9631a;
-  --leaf-b-under-light: #ffe7a8;
-  --leaf-b-under-dark: #eba04a;
-  filter: drop-shadow(0 0 3px rgb(52 211 153 / .55)) drop-shadow(0 1.5px 0 rgb(0 0 0 / .22)) drop-shadow(0 3px 2.5px rgb(0 0 0 / .26));
-}
-.leaves-host:hover .leaves__b { --leaf-edge: #6b2a05; }
-
 /* Compact monochrome terminal; the keyboard comes forward on hover. */
 .computer {
   overflow: visible;
